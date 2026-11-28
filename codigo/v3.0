@@ -5,20 +5,18 @@
 #include <random>
 #include <algorithm>
 #include <string>
-#include <chrono> 
+#include <chrono>
 
 using namespace std;
 
-double Poker();
-double Bacara();
-double Ruleta();
-double BlackJack();
-double Tragamonedas();
+double Poker(double& dinero);
+double Bacara(double& dinero);
+double Ruleta(double& dinero);
+double BlackJack(double& dinero);
+double Tragamonedas(double& dinero);
 
-int dinero = 0;
-
-void depositarDinero() {
-    float deposito = 0;
+void depositarDinero(double& dinero) {
+    double deposito = 0;
 
     while (deposito < 1) {
         cout << "Dinero a depositar: $";
@@ -50,9 +48,7 @@ int numeroRuleta() {
     return dist(gen);
 }
 
-int n = numeroRuleta();
-
-int colorRuleta() {
+int colorRuleta(int n) {
     enum colores {
         verde,
         rojo,
@@ -99,8 +95,8 @@ int menuRuleta() {
     return tipoA;
 }
 
-int dineroApuesta() {
-    int apuesta = 0, dineroInicial = dinero;
+double dineroApuesta(double& dinero) {
+    double apuesta = 0, dineroInicial = dinero;
 
     do {
         cout << "Cuentas con $" << dinero << endl;
@@ -120,6 +116,10 @@ int dineroApuesta() {
 }
 
 void menu1() {
+
+    double dinero = 0;
+
+
     cout << "==================================================================================" << endl;
     cout << "==================================================================================" << endl;
     cout << "=======                ========              ===========                ==========" << endl;
@@ -141,7 +141,8 @@ void menu1() {
     do {
         cout << "1. Jugar" << endl;
         cout << "2. Reglas" << endl;
-        cout << "3. Salir" << endl;
+        cout << "3. Depositar" << endl;
+        cout << "4. Salir\n" << endl;
         cin >> p;
 
         switch (p) {
@@ -162,19 +163,19 @@ void menu1() {
 
                 switch (a) {
                     case 1:
-                        resultado = Poker();
+                        resultado = Poker(dinero);
                         break;
                     case 2:
-                        resultado = Bacara();
+                        resultado = Bacara(dinero);
                         break;
                     case 3:
-                        resultado = Ruleta();
+                        resultado = Ruleta(dinero);
                         break;
                     case 4:
-                        resultado = BlackJack();
+                        resultado = BlackJack(dinero);
                         break;
                     case 5:
-                        resultado = Tragamonedas();
+                        resultado = Tragamonedas(dinero);
                         break;
                     case 6:
                         cout << "Regresae" << endl;
@@ -220,13 +221,17 @@ void menu1() {
             }
 
             case 3:
+                depositarDinero(dinero);
+                break;
+
+            case 4:
                 cout << "Lo esperamos pronto" << endl;
                 break;
 
             default:
                 cout << "error" << endl;
         }
-    } while (p != 3);
+    } while (p != 4);
 }
 
 enum Tipo_carta {
@@ -417,107 +422,131 @@ string evmano(vector<Baraja>& mano) {
     return "Carta alta, sin premio";
 }
 
-double Poker() {
-    int apuesta = dineroApuesta();
+double Poker(double& dinero) {
+    int opcionP;
 
-    cout << "====POKER====" << endl;
+    do {
+        cout << "----------Poker----------\n";
+        cout << "1. Empezar\n";
+        cout << "2. Regresar\n" << endl;
+        cin >> opcionP;
 
-    vector<Baraja> mazo;
-    Imazo(mazo);
-    Bmazo(mazo);
+        switch (opcionP) {
+            case 1: {
+                if (dinero < 1){
+                    cout << "Saldo insuficiente para jugar, deposite primero. \n" << endl;
+                    depositarDinero(dinero);
+                }
 
-    vector<Baraja> mano_jugador;
+                double apuesta = dineroApuesta(dinero);
 
-    for (int i = 0; i < 5; i++) {
-        mano_jugador.push_back(mazo.back());
-        mazo.pop_back();
-    }
+                vector<Baraja> mazo;
+                Imazo(mazo);
+                Bmazo(mazo);
 
-    cout << "Tus cartas son: " << endl;
-    Mano(mano_jugador);
-    cout << endl;
+                vector<Baraja> mano_jugador;
 
-    cout << "¿Deseas cambiar alguna carta? (1 = si, 0 = no): " << endl;
+                for (int i = 0; i < 5; i++) {
+                    mano_jugador.push_back(mazo.back());
+                    mazo.pop_back();
+                }
 
-    for (int i = 0; i < 5; i++) {
-        int si_no;
+                cout << "Tus cartas son: " << endl;
+                Mano(mano_jugador);
+                cout << endl;
 
-        cout << "Carta [" << i + 1 << "] ( "
-             << Nombre_Carta(mano_jugador[i].valor)
-             << " de "
-             << Simbolo_Carta(mano_jugador[i].cartas)
-             << ")" << endl;
+                cout << "¿Deseas cambiar alguna carta? (1 = si, 0 = no): " << endl;
 
-        cout << "si o no (1/0):";
-        cin >> si_no;
-        cout << endl;
+                for (int i = 0; i < 5; i++) {
+                    int si_no;
 
-        switch (si_no) {
-            case 0:
-                cout << "Muy bien, se queda igual" << endl;
+                    cout << "Carta [" << i + 1 << "] ( "
+                         << Nombre_Carta(mano_jugador[i].valor)
+                         << " de "
+                         << Simbolo_Carta(mano_jugador[i].cartas)
+                         << ")" << endl;
+
+                    cout << "si o no (1/0):";
+                    cin >> si_no;
+                    cout << endl;
+
+                    switch (si_no) {
+                        case 0:
+                            cout << "Muy bien, se queda igual" << endl;
+                            break;
+
+                        case 1:
+                            mano_jugador[i] = mazo.back();
+                            mazo.pop_back();
+                            break;
+
+                        default:
+                            cout << "error, ingrese una opcion valida";
+                            break;
+                    }
+                }
+
+                cout << "Tus cartas para el final de la partida son: " << endl;
+                Mano(mano_jugador);
+
+                string result = evmano(mano_jugador);
+                cout << "Resultado: " << result << endl;
+
+                int multiplicador = 0;
+
+                if (result == "escalera real") {
+                    multiplicador = 250;
+                } else if (result == "escalera de color") {
+                    multiplicador = 50;
+                } else if (result == "Poker") {
+                    multiplicador = 25;
+                } else if (result == "Full house") {
+                    multiplicador = 9;
+                } else if (result == "Color") {
+                    multiplicador = 6;
+                } else if (result == "Escalera") {
+                    multiplicador = 4;
+                } else if (result == "trio") {
+                    multiplicador = 3;
+                } else if (result == "Doble par") {
+                    multiplicador = 2;
+                } else if (result == "Par de jacks o superior") {
+                    multiplicador = 1;
+                }
+
+                if (multiplicador > 0) {
+                    double pago = apuesta * multiplicador;
+                    dinero += pago;
+                    cout << "Ganaste $" << pago << endl;
+                } else {
+                    cout << "Perdiste la apuesta." << endl;
+                }
+
+                cout << "Dinero actual: $" << dinero << endl;
                 break;
-
-            case 1:
-                mano_jugador[i] = mazo.back();
-                mazo.pop_back();
+            }
+            case 2:
+                cout << "Regresando al menu principal...\n" << endl;
                 break;
 
             default:
-                cout << "error, ingrese una opcion valida";
+                cout << "Opcion invalida. Por favor, elige 1 o 2.\n" << endl;
                 break;
         }
-    }
-
-    cout << "Tus cartas para el final de la partida son: " << endl;
-    Mano(mano_jugador);
-
-    string result = evmano(mano_jugador);
-    cout << "Resultado: " << result << endl;
-
-    int multiplicador = 0;
-
-    if (result == "escalera real") {
-        multiplicador = 250;
-    } else if (result == "escalera de color") {
-        multiplicador = 50;
-    } else if (result == "Poker") {
-        multiplicador = 25;
-    } else if (result == "Full house") {
-        multiplicador = 9;
-    } else if (result == "Color") {
-        multiplicador = 6;
-    } else if (result == "Escalera") {
-        multiplicador = 4;
-    } else if (result == "trio") {
-        multiplicador = 3;
-    } else if (result == "Doble par") {
-        multiplicador = 2;
-    } else if (result == "Par de jacks o superior") {
-        multiplicador = 1;
-    }
-
-    if (multiplicador > 0) {
-        int pago = apuesta * multiplicador;
-        dinero += pago;
-        cout << "Ganaste $" << pago << endl;
-    } else {
-        cout << "Perdiste la apuesta." << endl;
-    }
-
-    cout << "Dinero actual: $" << dinero << endl;
+    } while (opcionP != 2);
 
     return 0.0;
 }
 
-double Bacara() {
+double Bacara(double& dinero) {
     return 0.0;
 }
 
-double Tragamonedas() {
+double Tragamonedas(double& dinero) {
     return 0.0;
 }
 
-double BlackJack() {
+double BlackJack(double& dinero) {
     int opcionBJ;
 
     do {
@@ -528,6 +557,13 @@ double BlackJack() {
 
         switch (opcionBJ) {
             case 1: {
+                if (dinero < 1){
+                    cout << "Saldo insuficiente para jugar, deposite primero. \n" << endl;
+                    depositarDinero(dinero);
+                }
+
+                double apuesta = dineroApuesta(dinero);
+
                 int otraBJ, sumaJugadorBJ, sumaCrupierBJ, ASBJ;
                 bool ASJugadorBJ = false, ASCrupierBJ = false;
                 vector<int> carta;
@@ -543,7 +579,7 @@ double BlackJack() {
 
                 if (carta[0] == 1 || carta[1] == 1) {
                     do {
-                        cout << "¿Quieres dejar tu AS con valor de 1 u 11?" << endl;
+                        cout << "¿Quieres dejar tu AS con valor de 1 u 11 (escriba el numero)?" << endl;
                         cin >> ASBJ;
 
                         if (ASBJ == 11) {
@@ -580,13 +616,12 @@ double BlackJack() {
 
                 if (sumaJugadorBJ == 21) {
                     if (carta[2] + carta[3] == 21) {
-                        cout << "Empataron, la carta secreta del Crupier es: "
-                             << carta[3] << ", y suma 21" << endl;
+                        cout << "Empataron, la carta secreta del Crupier es: " << carta[3] << ", y suma 21" << endl;
+                        dinero += apuesta;
                         break;
                     } else {
-                        cout << "\n¡Ganaste! La carta secreta del Crupier era "
-                             << carta[3] << " y suma "
-                             << carta[2] + carta[3] << endl;
+                        cout << "\n¡Ganaste! La carta secreta del Crupier era " << carta[3] << " y suma " << carta[2] + carta[3] << endl;
+                        dinero += apuesta * 2;
                         break;
                     }
                 }
@@ -610,7 +645,7 @@ double BlackJack() {
 
                         if (nuevaCartaBJ == 1) {
                             do {
-                                cout << "¿Quieres dejar tu AS con valor de 1 u 11?" << endl;
+                                cout << "¿Quieres dejar tu AS con valor de 1 u 11 (escriba el numero)?" << endl;
                                 cin >> ASBJ;
 
                                 if (ASBJ == 11) {
@@ -666,19 +701,19 @@ double BlackJack() {
                             ASCrupierBJ = false;
                         }
 
-                        cout << "Nueva carta Crupier: "
-                             << nuevaCartaCrupierBJ << endl;
-                        cout << "Suma Crupier: "
-                             << sumaCrupierBJ << "\n" << endl;
+                        cout << "Nueva carta Crupier: " << nuevaCartaCrupierBJ << endl;
+                        cout << "Suma Crupier: " << sumaCrupierBJ << "\n" << endl;
 
                         if (sumaCrupierBJ > 21) {
                             cout << "El crupier tiene mas de 21. ¡Ganaste!" << endl;
+                            dinero += apuesta *2;
                             break;
                         }
                     }
 
                     if (sumaJugadorBJ > sumaCrupierBJ && sumaJugadorBJ <= 21) {
                         cout << "¡Ganaste!" << endl;
+                        dinero += apuesta * 2;
                         break;
                     } else if (sumaJugadorBJ < sumaCrupierBJ &&
                                sumaCrupierBJ <= 21) {
@@ -687,10 +722,12 @@ double BlackJack() {
                     } else if (sumaJugadorBJ == sumaCrupierBJ &&
                                sumaCrupierBJ <= 21) {
                         cout << "Empate, nadie gana nada." << endl;
+                        dinero += apuesta;
                         break;
                     }
                 }
             }
+                    cout << "Dinero actual: $" << dinero << endl;
             break;
 
             case 2:
@@ -706,335 +743,362 @@ double BlackJack() {
     return 0.0;
 }
 
-double Ruleta() {
-    int casilla = 0;
+double Ruleta(double& dinero) {
+    int opcionR;
 
-    int tipoA = menuRuleta();
-    int apuesta = dineroApuesta();
+    do {
+        cout << "----------Ruleta----------\n";
+        cout << "1. Empezar\n";
+        cout << "2. Regresar\n" << endl;
+        cin >> opcionR;
 
-    switch (tipoA) {
-        case 1:
-            do {
-                cout << "Numero seleccionado (-1 para 00): ";
-                cin >> casilla;
-
-                if (casilla < -1 || casilla > 36) {
-                    cout << "Numero invalido. Vuelva a intentarlo en un rango de -1 y 36\n";
+    switch (opcionR) {
+        case 1: {
+            if (dinero < 1){
+                cout << "Saldo insuficiente para jugar, deposite primero. \n" << endl;
+                depositarDinero(dinero);
                 }
-            } while (casilla < -1 || casilla > 36);
 
-            if (n == -1) {
-                cout << "GIRA LA RULETA Y CAE EN.............00!!\n";
-            } else {
-                cout << "GIRA LA RULETA Y CAE EN............." << n << "!!\n";
-            }
+            double apuesta = dineroApuesta(dinero);
 
-            if (casilla == n) {
-                cout << "GANASTE!!! HAS GANADO $" << apuesta * 36 << endl;
-                dinero += apuesta * 36;
-            } else {
-                cout << "PERDISTE!!\n";
-            }
+            int n = numeroRuleta();
+            int casilla = 0;
+            int tipoA = menuRuleta();
 
-            break;
-
-        case 2:
-            do {
-                cout << "Primer numero del par (-1 para 00): ";
-                cin >> casilla;
-
-                if (casilla < -1 || casilla > 35) {
-                    cout << "Numero invalido. Vuelva a intentarlo en un rango de -1 y 35\n";
-                }
-            } while (casilla < -1 || casilla > 35);
-
-            if (n == -1) {
-                cout << "GIRA LA RULETA Y CAE EN.............00!!\n";
-            } else {
-                cout << "GIRA LA RULETA Y CAE EN............." << n << "!!\n";
-            }
-
-            if (casilla == n || casilla + 1 == n) {
-                cout << "GANASTE!!! HAS GANADO $" << apuesta * 18 << endl;
-                dinero += apuesta * 18;
-            } else {
-                cout << "PERDISTE!!\n";
-            }
-
-            break;
-
-        case 3:
-            do {
-                cout << "Primer numero del grupo (-1 para 00): ";
-                cin >> casilla;
-
-                if (casilla < -1 || casilla > 34) {
-                    cout << "Numero invalido. Vuelva a intentarlo en un rango de -1 y 34\n";
-                }
-            } while (casilla < -1 || casilla > 34);
-
-            if (n == -1) {
-                cout << "GIRA LA RULETA Y CAE EN.............00!!\n";
-            } else {
-                cout << "GIRA LA RULETA Y CAE EN............." << n << "!!\n";
-            }
-
-            if (casilla == n || casilla + 1 == n || casilla + 2 == n) {
-                cout << "GANASTE!!! HAS GANADO $" << apuesta * 12 << endl;
-                dinero += apuesta * 12;
-            } else {
-                cout << "PERDISTE!!\n";
-            }
-
-            break;
-
-        case 4:
-            do {
-                cout << "Primer numero del grupo (-1 para 00): ";
-                cin >> casilla;
-
-                if (casilla < -1 || casilla > 33) {
-                    cout << "Numero invalido. Vuelva a intentarlo en un rango de -1 y 33\n";
-                }
-            } while (casilla < -1 || casilla > 33);
-
-            if (n == -1) {
-                cout << "GIRA LA RULETA Y CAE EN.............00!!\n";
-            } else {
-                cout << "GIRA LA RULETA Y CAE EN............." << n << "!!\n";
-            }
-
-            if (casilla == n ||
-                casilla + 1 == n ||
-                casilla + 2 == n ||
-                casilla + 3 == n) {
-                cout << "GANASTE!!! HAS GANADO $" << apuesta * 9 << endl;
-                dinero += apuesta * 9;
-            } else {
-                cout << "PERDISTE!!\n";
-            }
-
-            break;
-
-        case 5:
-            do {
-                cout << "Primer numero del grupo (-1 para 00): ";
-                cin >> casilla;
-
-                if (casilla < -1 || casilla > 32) {
-                    cout << "Numero invalido. Vuelva a intentarlo en un rango de -1 y 32\n";
-                }
-            } while (casilla < -1 || casilla > 32);
-
-            if (n == -1) {
-                cout << "GIRA LA RULETA Y CAE EN.............00!!\n";
-            } else {
-                cout << "GIRA LA RULETA Y CAE EN............." << n << "!!\n";
-            }
-
-            if (casilla == n ||
-                casilla + 1 == n ||
-                casilla + 2 == n ||
-                casilla + 3 == n ||
-                casilla + 4 == n) {
-                cout << "GANASTE!!! HAS GANADO $" << apuesta * 7 << endl;
-                dinero += apuesta * 7;
-            } else {
-                cout << "PERDISTE!!\n";
-            }
-
-            break;
-
-        case 6:
-            do {
-                cout << "Primer numero de la media docena (-1 para 00): ";
-                cin >> casilla;
-
-                if (casilla < -1 || casilla > 31) {
-                    cout << "Numero invalido. Vuelva a intentarlo en un rango de -1 y 31\n";
-                }
-            } while (casilla < -1 || casilla > 31);
-
-            if (n == -1) {
-                cout << "GIRA LA RULETA Y CAE EN.............00!!\n";
-            } else {
-                cout << "GIRA LA RULETA Y CAE EN............." << n << "!!\n";
-            }
-
-            if (casilla == n ||
-                casilla + 1 == n ||
-                casilla + 2 == n ||
-                casilla + 3 == n ||
-                casilla + 4 == n ||
-                casilla + 5 == n) {
-                cout << "GANASTE!!! HAS GANADO $" << apuesta * 6 << endl;
-                dinero += apuesta * 6;
-            } else {
-                cout << "PERDISTE!!\n";
-            }
-
-            break;
-
-        case 7:
-            while (casilla < 1 || casilla > 3) {
-                cout << "Escoge(Introducir numero):\n";
-                cout << "1. Primera docena(1-12)\n";
-                cout << "2. Segunda docena (13-24)\n";
-                cout << "3. Tercera docena (25-36)\n";
-                cin >> casilla;
-
-                if (casilla < 1 || casilla > 3) {
-                    cout << "Numero invalido. Vuelva a intentarlo en un rango de 1 y 3\n";
-                }
-            }
-
-            if (n == -1) {
-                cout << "GIRA LA RULETA Y CAE EN.............00!!\n";
-            } else {
-                cout << "GIRA LA RULETA Y CAE EN............." << n << "!!\n";
-            }
-
-            switch (casilla) {
+            switch (tipoA) {
                 case 1:
-                    if (n >= 1 && n <= 12) {
-                        cout << "GANASTE!!! HAS GANADO $" << apuesta * 3 << endl;
-                        dinero += apuesta * 3;
+                    do {
+                        cout << "Numero seleccionado (-1 para 00): ";
+                        cin >> casilla;
+
+                        if (casilla < -1 || casilla > 36) {
+                            cout << "Numero invalido. Vuelva a intentarlo en un rango de -1 y 36\n";
+                        }
+                    } while (casilla < -1 || casilla > 36);
+
+                    if (n == -1) {
+                        cout << "GIRA LA RULETA Y CAE EN.............00!!\n";
+                    } else {
+                        cout << "GIRA LA RULETA Y CAE EN............." << n << "!!\n";
+                      }
+
+                    if (casilla == n) {
+                        cout << "GANASTE!!! HAS GANADO $" << apuesta * 36 << endl;
+                        dinero += apuesta * 36;
                     } else {
                         cout << "PERDISTE!!\n";
-                    }
+                      }
+
                     break;
 
                 case 2:
-                    if (n >= 13 && n <= 24) {
-                        cout << "GANASTE!!! HAS GANADO $" << apuesta * 3 << endl;
-                        dinero += apuesta * 3;
+                    do {
+                        cout << "Primer numero del par (-1 para 00): ";
+                        cin >> casilla;
+
+                        if (casilla < -1 || casilla > 35) {
+                            cout << "Numero invalido. Vuelva a intentarlo en un rango de -1 y 35\n";
+                        }
+                    } while (casilla < -1 || casilla > 35);
+
+                    if (n == -1) {
+                        cout << "GIRA LA RULETA Y CAE EN.............00!!\n";
+                    } else {
+                        cout << "GIRA LA RULETA Y CAE EN............." << n << "!!\n";
+                      }
+
+                    if (casilla == n || casilla + 1 == n) {
+                        cout << "GANASTE!!! HAS GANADO $" << apuesta * 18 << endl;
+                        dinero += apuesta * 18;
                     } else {
                         cout << "PERDISTE!!\n";
-                    }
+                      }
+
                     break;
 
                 case 3:
-                    if (n >= 25 && n <= 36) {
-                        cout << "GANASTE!!! HAS GANADO $" << apuesta * 3 << endl;
-                        dinero += apuesta * 3;
+                    do {
+                        cout << "Primer numero del grupo (-1 para 00): ";
+                        cin >> casilla;
+
+                        if (casilla < -1 || casilla > 34) {
+                            cout << "Numero invalido. Vuelva a intentarlo en un rango de -1 y 34\n";
+                        }
+                    } while (casilla < -1 || casilla > 34);
+
+                    if (n == -1) {
+                        cout << "GIRA LA RULETA Y CAE EN.............00!!\n";
+                    } else {
+                        cout << "GIRA LA RULETA Y CAE EN............." << n << "!!\n";
+                      }
+
+                    if (casilla == n || casilla + 1 == n || casilla + 2 == n) {
+                        cout << "GANASTE!!! HAS GANADO $" << apuesta * 12 << endl;
+                        dinero += apuesta * 12;
                     } else {
                         cout << "PERDISTE!!\n";
-                    }
+                      }
+
                     break;
 
-                default:
-                    cout << "ERROR!\n";
-            }
+            case 4:
+                do {
+                    cout << "Primer numero del grupo (-1 para 00): ";
+                    cin >> casilla;
 
-            break;
+                    if (casilla < -1 || casilla > 33) {
+                        cout << "Numero invalido. Vuelva a intentarlo en un rango de -1 y 33\n";
+                    }
+                } while (casilla < -1 || casilla > 33);
 
-        case 8:
-            while (casilla < 1 || casilla > 2) {
-                cout << "Escoge primera (1) o segunda (2) mitad "
-                        "(1-18 / 19-36). Introducir numero.\n";
-                cin >> casilla;
+                if (n == -1) {
+                    cout << "GIRA LA RULETA Y CAE EN.............00!!\n";
+                } else {
+                    cout << "GIRA LA RULETA Y CAE EN............." << n << "!!\n";
+                  }
 
-                if (casilla < 1 || casilla > 2) {
-                    cout << "Numero invalido. Vuelva a intentarlo en un rango de 1 y 2\n";
+                if (casilla == n ||
+                    casilla + 1 == n ||
+                    casilla + 2 == n ||
+                    casilla + 3 == n) {
+                    cout << "GANASTE!!! HAS GANADO $" << apuesta * 9 << endl;
+                    dinero += apuesta * 9;
+                } else {
+                    cout << "PERDISTE!!\n";
+                  }
+
+                break;
+
+            case 5:
+                do {
+                    cout << "Primer numero del grupo (-1 para 00): ";
+                    cin >> casilla;
+
+                    if (casilla < -1 || casilla > 32) {
+                    cout << "Numero invalido. Vuelva a intentarlo en un rango de -1 y 32\n";
+                    }
+                } while (casilla < -1 || casilla > 32);
+
+                if (n == -1) {
+                    cout << "GIRA LA RULETA Y CAE EN.............00!!\n";
+                } else {
+                    cout << "GIRA LA RULETA Y CAE EN............." << n << "!!\n";
+                  }
+
+                if (casilla == n ||
+                    casilla + 1 == n ||
+                    casilla + 2 == n ||
+                    casilla + 3 == n ||
+                    casilla + 4 == n) {
+                    cout << "GANASTE!!! HAS GANADO $" << apuesta * 7 << endl;
+                    dinero += apuesta * 7;
+                } else {
+                    cout << "PERDISTE!!\n";
+                  }
+
+                break;
+
+            case 6:
+                do {
+                    cout << "Primer numero de la media docena (-1 para 00): ";
+                    cin >> casilla;
+
+                    if (casilla < -1 || casilla > 31) {
+                        cout << "Numero invalido. Vuelva a intentarlo en un rango de -1 y 31\n";
+                    }
+                } while (casilla < -1 || casilla > 31);
+
+                if (n == -1) {
+                    cout << "GIRA LA RULETA Y CAE EN.............00!!\n";
+                } else {
+                    cout << "GIRA LA RULETA Y CAE EN............." << n << "!!\n";
+                  }
+
+                if (casilla == n ||
+                    casilla + 1 == n ||
+                    casilla + 2 == n ||
+                    casilla + 3 == n ||
+                    casilla + 4 == n ||
+                    casilla + 5 == n) {
+                    cout << "GANASTE!!! HAS GANADO $" << apuesta * 6 << endl;
+                    dinero += apuesta * 6;
+                } else {
+                    cout << "PERDISTE!!\n";
+                  }
+
+                break;
+
+            case 7:
+                while (casilla < 1 || casilla > 3) {
+                    cout << "Escoge(Introducir numero):\n";
+                    cout << "1. Primera docena(1-12)\n";
+                    cout << "2. Segunda docena (13-24)\n";
+                    cout << "3. Tercera docena (25-36)\n";
+                    cin >> casilla;
+
+                    if (casilla < 1 || casilla > 3) {
+                        cout << "Numero invalido. Vuelva a intentarlo en un rango de 1 y 3\n";
+                    }
                 }
-            }
 
-            if (n == -1) {
-                cout << "GIRA LA RULETA Y CAE EN.............00!!\n";
-            } else {
-                cout << "GIRA LA RULETA Y CAE EN............." << n << "!!\n";
-            }
+                if (n == -1) {
+                    cout << "GIRA LA RULETA Y CAE EN.............00!!\n";
+                } else {
+                    cout << "GIRA LA RULETA Y CAE EN............." << n << "!!\n";
+                  }
 
-            switch (casilla) {
-                case 1:
-                    if (n >= 1 && n <= 18) {
-                        cout << "GANASTE!!! HAS GANADO $" << apuesta * 2 << endl;
-                        dinero += apuesta * 2;
-                    } else {
-                        cout << "PERDISTE!!\n";
-                    }
-                    break;
-
-                case 2:
-                    if (n >= 19 && n <= 36) {
-                        cout << "GANASTE!!! HAS GANADO $" << apuesta * 2 << endl;
-                        dinero += apuesta * 2;
-                    } else {
-                        cout << "PERDISTE!!\n";
-                    }
-                    break;
-
-                default:
-                    cout << "ERROR!\n";
-            }
-
-            break;
-
-        case 9:
-            if (n == -1) {
-                cout << "GIRA LA RULETA Y CAE EN.............00!!\n";
-            } else {
-                cout << "GIRA LA RULETA Y CAE EN............." << n << "!!\n";
-            }
-
-            if (n == -1 || n == 0) {
-                cout << "GANASTE!!! HAS GANADO $" << apuesta * 20 << endl;
-                dinero += apuesta * 20;
-            } else {
-                cout << "PERDISTE!!\n";
-            }
-
-            break;
-
-        case 10:
-            while (casilla < 1 || casilla > 2) {
-                cout << "Rojo(1) o negro(2)? Introducir numero\n";
-                cin >> casilla;
-
-                if (casilla < 1 || casilla > 2) {
-                    cout << "Numero invalido. Vuelva a intentarlo en un rango de 1 y 2\n";
-                }
-            }
-
-            if (n == -1) {
-                cout << "GIRA LA RULETA Y CAE EN.............00(verde)!!\n";
-            } else {
-                cout << "GIRA LA RULETA Y CAE EN............." << n << "(";
-
-                switch (colorRuleta()) {
-                    case 0:
-                        cout << "verde";
-                        break;
+                switch (casilla) {
                     case 1:
-                        cout << "rojo";
+                        if (n >= 1 && n <= 12) {
+                            cout << "GANASTE!!! HAS GANADO $" << apuesta * 3 << endl;
+                            dinero += apuesta * 3;
+                        } else {
+                            cout << "PERDISTE!!\n";
+                          }
                         break;
+
                     case 2:
-                        cout << "negro";
+                        if (n >= 13 && n <= 24) {
+                            cout << "GANASTE!!! HAS GANADO $" << apuesta * 3 << endl;
+                            dinero += apuesta * 3;
+                        } else {
+                            cout << "PERDISTE!!\n";
+                          }
                         break;
+
+                    case 3:
+                        if (n >= 25 && n <= 36) {
+                            cout << "GANASTE!!! HAS GANADO $" << apuesta * 3 << endl;
+                            dinero += apuesta * 3;
+                        } else {
+                            cout << "PERDISTE!!\n";
+                          }
+                        break;
+
                     default:
-                        cout << "ERROR!";
-                        break;
+                        cout << "ERROR!\n";
                 }
 
-                cout << ")!!\n";
+                break;
+
+            case 8:
+                while (casilla < 1 || casilla > 2) {
+                    cout << "Escoge primera (1) o segunda (2) mitad (1-18 / 19-36). Introducir numero.\n";
+                    cin >> casilla;
+
+                    if (casilla < 1 || casilla > 2) {
+                        cout << "Numero invalido. Vuelva a intentarlo en un rango de 1 y 2\n";
+                    }
+                }
+
+                if (n == -1) {
+                    cout << "GIRA LA RULETA Y CAE EN.............00!!\n";
+                } else {
+                    cout << "GIRA LA RULETA Y CAE EN............." << n << "!!\n";
+                  }
+
+                switch (casilla) {
+                    case 1:
+                        if (n >= 1 && n <= 18) {
+                            cout << "GANASTE!!! HAS GANADO $" << apuesta * 2 << endl;
+                            dinero += apuesta * 2;
+                        } else {
+                            cout << "PERDISTE!!\n";
+                          }
+                        break;
+
+                    case 2:
+                        if (n >= 19 && n <= 36) {
+                            cout << "GANASTE!!! HAS GANADO $" << apuesta * 2 << endl;
+                            dinero += apuesta * 2;
+                        } else {
+                            cout << "PERDISTE!!\n";
+                          }
+                        break;
+
+                    default:
+                        cout << "ERROR!\n";
             }
 
-            if (casilla == colorRuleta()) {
-                cout << "GANASTE!!! HAS GANADO $" << apuesta * 2 << endl;
-                dinero += apuesta * 2;
-            } else {
-                cout << "PERDISTE!!\n";
+            break;
+
+            case 9:
+                if (n == -1) {
+                    cout << "GIRA LA RULETA Y CAE EN.............00!!\n";
+                } else {
+                    cout << "GIRA LA RULETA Y CAE EN............." << n << "!!\n";
+                  }
+
+                if (n == -1 || n == 0) {
+                    cout << "GANASTE!!! HAS GANADO $" << apuesta * 20 << endl;
+                    dinero += apuesta * 20;
+                } else {
+                    cout << "PERDISTE!!\n";
+                  }
+
+                break;
+
+            case 10:
+                while (casilla < 1 || casilla > 2) {
+                    cout << "Rojo(1) o negro(2)? Introducir numero\n";
+                    cin >> casilla;
+
+                    if (casilla < 1 || casilla > 2) {
+                    cout << "Numero invalido. Vuelva a intentarlo en un rango de 1 y 2\n";
+                    }
+                }
+
+                if (n == -1) {
+                    cout << "GIRA LA RULETA Y CAE EN.............00(verde)!!\n";
+                } else {
+                    cout << "GIRA LA RULETA Y CAE EN............." << n << "(";
+
+                    switch (colorRuleta(n)) {
+                        case 0:
+                            cout << "verde";
+                            break;
+                        case 1:
+                            cout << "rojo";
+                            break;
+                        case 2:
+                            cout << "negro";
+                            break;
+                        default:
+                            cout << "ERROR!";
+                            break;
+                    }
+
+                    cout << ")!!\n";
+                  }
+
+                if (casilla == colorRuleta(n)) {
+                    cout << "GANASTE!!! HAS GANADO $" << apuesta * 2 << endl;
+                    dinero += apuesta * 2;
+                } else {
+                    cout << "PERDISTE!!\n";
+                  }
+
+                break;
+
+            default:
+                cout << "ERROR!\n";
             }
 
+        cout << "Dinero actual: $" << dinero << endl;
+            break;
+            }
+        case 2:
+            cout << "Regresando al menu principal...\n" << endl;
             break;
 
         default:
-            cout << "ERROR!\n";
+            cout << "Opcion invalida. Por favor, elige 1 o 2.\n" << endl;
+            break;
     }
-
-    cout << "Dinero actual: $" << dinero << endl;
+    } while (opcionR != 2);
     return 0.0;
 }
+
 
 int main() {
     srand(time(0));
