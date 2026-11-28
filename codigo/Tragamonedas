@@ -1,0 +1,39 @@
+string simboloTragamonedas(int numero) {
+    switch (numero) {
+        case 1: return "Cereza";
+        case 2: return "Limon";
+        case 3: return "Naranja";
+        case 4: return "Campana";
+        case 5: return "Estrella";
+        case 6: return "7";
+    }
+    return "";
+}
+
+double Tragamonedas() {
+    int apuesta = dineroApuesta();
+
+    cout << "====TRAGAMONEDAS====" << endl;
+
+    int rodillo1 = (rand() % 6) + 1;
+    int rodillo2 = (rand() % 6) + 1;
+    int rodillo3 = (rand() % 6) + 1;
+
+    cout << "[ " << simboloTragamonedas(rodillo1) << " ] "
+         << "[ " << simboloTragamonedas(rodillo2) << " ] "
+         << "[ " << simboloTragamonedas(rodillo3) << " ]" << endl;
+
+    if (rodillo1 == rodillo2 && rodillo2 == rodillo3) {
+        cout << "JACKPOT!!! HAS GANADO $" << apuesta * 20 << endl;
+        dinero += apuesta * 20;
+    } else if (rodillo1 == rodillo2 || rodillo1 == rodillo3 || rodillo2 == rodillo3) {
+        cout << "Dos iguales! Recuperas tu apuesta de $" << apuesta << endl;
+        dinero += apuesta;
+    } else {
+        cout << "PERDISTE!!" << endl;
+    }
+
+    cout << "Dinero actual: $" << dinero << endl;
+
+    return 0.0;
+}
