@@ -28,7 +28,7 @@ double Ruleta(double& dinero, vector<stats>& historial);
 double BlackJack(double& dinero, vector<stats>& historial);
 double Tragamonedas(double& dinero, vector<stats>& historial);
 
-// Autor: Alejandro Acuna - Valida que la entrada del usuario sea un numero entero y limpia el bufer en caso de error
+// Alejandro - Valida que sea entero, regresa -67 si falla
 int validarEntero(){
     int valorE;
     cin >> valorE;
@@ -40,7 +40,7 @@ int validarEntero(){
     return valorE;
 }
 
-// Autor: Alejandro Acuna - Valida que la entrada del usuario sea un numero decimal y limpia el bufer en caso de error
+// Alejandro - Valida que sea decimal (double), regresa -67.00 si falla
 double validarDouble(){
     double valorD;
     cin >> valorD;
@@ -52,7 +52,7 @@ double validarDouble(){
     return valorD;
 }
 
-// Autor: Alejandro Acuna - Recorre el historial de partidas para calcular y mostrar las estadisticas y ganancia neta
+// Alejandro - Recorre el historial y muestra partidas, winrate, racha y ganancia neta
 void mostrarStats(const vector<stats>& historial){
     if (historial.empty() == true){
         cout << "\nTodavia no has jugado ninguna partida.\n" << endl;
@@ -92,7 +92,7 @@ void mostrarStats(const vector<stats>& historial){
     cout << "-------------------------" << endl;
 }
 
-// Autor: Fernando Figueroa - Solicita un monto valido mayor a cero y lo suma al saldo disponible del jugador
+// Fernando - Pide un monto valido mayor a 0 y lo suma al saldo
 void depositarDinero(double& dinero) {
     double deposito = 0;
 
@@ -108,7 +108,7 @@ void depositarDinero(double& dinero) {
     dinero += deposito;
 }
 
-// Autor: Alejandro Acuna - Genera el valor aleatorio de una carta de BlackJack (de 10-13 valen 10)
+// Alejandro - Saca una carta al azar del 1 al 13 (figuras valen 10)
 int sacarCartaBJ() {
     int carta = (rand() % 13) + 1;
 
@@ -119,7 +119,7 @@ int sacarCartaBJ() {
     return carta;
 }
 
-// Autor: Fernando Figueroa - Genera un numero aleatorio entre -1 (00) y 36 para simular el giro de la ruleta
+// Fernando - Genera un numero aleatorio entre -1 (00) y 36 para la ruleta
 int numeroRuleta() {
     random_device rd;
     mt19937 gen(rd());
@@ -128,7 +128,7 @@ int numeroRuleta() {
     return dist(gen);
 }
 
-// Autor: Ioannis Mavrikos - Genera una carta aleatoria para Bacara (0 a 9, donde 10, J, Q y K valen 0)
+// Alan - Saca carta para bacara del 1 al 13 (del 10 para arriba valen 0)
 int SacarCartaBacara() {
     int carta = (rand() % 13) + 1;
 
@@ -139,7 +139,7 @@ int SacarCartaBacara() {
     return carta;
 }
 
-// Autor: Fernando Figueroa - Determina el color correspondiente (verde, rojo o negro) segun el numero obtenido en la ruleta
+// Fernando - Regresa el color (verde, rojo o negro) segun el numero que cayo
 int colorRuleta(int n) {
     enum colores {
         verde,
@@ -159,7 +159,7 @@ int colorRuleta(int n) {
     }
 }
 
-// Autor: Fernando Figueroa - Despliega las opciones de apuesta de la ruleta y valida la seleccion del usuario
+// Fernando - Muestra las apuestas de la ruleta y valida la opcion elegida
 int menuRuleta() {
     int tipoA = 0;
 
@@ -188,7 +188,7 @@ int menuRuleta() {
     return tipoA;
 }
 
-// Autor: Alan Gaxiola - Valida que la apuesta este dentro del saldo disponible y la descuenta antes de iniciar la ronda
+// Fabio - Pide y valida la apuesta contra el saldo disponible y la descuenta
 double dineroApuesta(double& dinero) {
     double apuesta = 0, dineroInicial = dinero;
 
@@ -209,7 +209,7 @@ double dineroApuesta(double& dinero) {
     return apuesta;
 }
 
-// Autor: Fabio Loayza - Controla el menu principal del casino, acceso a juegos, reglas, depositos y estadisticas
+// Fabio - Menu principal del casino para jugar, ver reglas, depositar o salir
 void menu1() {
 
     double dinero = 0;
@@ -364,7 +364,7 @@ struct Baraja {
     Tipo_carta cartas;
 };
 
-// Autor: Fabio Loayza - Convierte el valor numerico de una carta (2 a 14) a su representacion en texto (As, J, Q, K)
+// Fabio - Convierte el numero de carta a texto (As, J, Q, K o numero)
 string Nombre_Carta(int valor) {
     if (valor >= 2 && valor <= 10) {
         return to_string(valor);
@@ -389,7 +389,7 @@ string Nombre_Carta(int valor) {
     return " ";
 }
 
-// Autor: Fabio Loayza - Convierte el palo enumerado de la carta a su nombre en texto
+// Fabio - Convierte el palo del enum a texto
 string Simbolo_Carta(Tipo_carta f) {
     switch (f) {
         case Corazones:
@@ -405,7 +405,7 @@ string Simbolo_Carta(Tipo_carta f) {
     return "";
 }
 
-// Autor: Fabio Loayza - Inicializa y llena el vector del mazo con las 52 cartas estandar de poker
+// Fabio - Llena el vector del mazo con las 52 cartas de poker
 void Imazo(vector<Baraja>& mazo) {
     mazo.clear();
 
@@ -418,7 +418,8 @@ void Imazo(vector<Baraja>& mazo) {
         }
     }
 }
-// Autor: Fabio Loayza - Baraja aleatoriamente las cartas del mazo
+
+// Fabio - Revuelve las cartas del mazo
 void Bmazo(vector<Baraja>& mazo) {
     unsigned int semilla = static_cast<unsigned int>(
         chrono::system_clock::now().time_since_epoch().count()
@@ -427,7 +428,7 @@ void Bmazo(vector<Baraja>& mazo) {
     shuffle(mazo.begin(), mazo.end(), default_random_engine(semilla));
 }
 
-// Autor: Fabio Loayza - Imprime en consola las 5 cartas actuales de la mano del jugador
+// Fabio - Imprime en pantalla las 5 cartas jugador
 void Mano(const vector<Baraja>& mano) {
     for (size_t i = 0; i < mano.size(); i++) {
         cout << "Carta[" << i + 1 << "] "
@@ -439,7 +440,7 @@ void Mano(const vector<Baraja>& mano) {
 }
 
 
-// Autor: Fabio Loayza - Ordena la mano de poker y evalua la combinacion ganadora obtenida por el jugador
+// Fabio - Ordena la mano y revisa que jugada de poker se formo
 string evmano(vector<Baraja>& mano) {
     sort(mano.begin(), mano.end(),
          [](const Baraja& a, const Baraja& b) {
@@ -546,7 +547,7 @@ string evmano(vector<Baraja>& mano) {
     return "Carta alta, sin premio";
 }
 
-// Autor: Fabio Loayza - Ejecuta el ciclo de juego de Poker de 5 cartas con opcion de descarte, pago y registro de partida
+// Fabio - Controla el juego de Poker
 //Inicio del juego Poker
 double Poker(double& dinero, vector<stats>&historial) {
     int opcionP;
@@ -690,7 +691,7 @@ double Poker(double& dinero, vector<stats>&historial) {
 }
 //Fin del juego Poker
 
-// Autor: Ioannis Mavrikos - Ejecuta una ronda completa de Bacara aplicando reglas de carta natural, tercera carta y pagos
+// Ioannis Ejecuta una ronda completa de Bacara
 // Inicio del juego Bacará.
     double Bacara(double & dinero, vector<stats>&historial) {
         int Ganador = 0;
@@ -919,7 +920,7 @@ double Poker(double& dinero, vector<stats>&historial) {
 }
 //Fin del juego Bacará.
 
-// Autor: Alan Gaxiola - Convierte el numero aleatorio de cada rodillo a su simbolo visual correspondiente
+//Alan - Convierte el numero aleatorio de cada rodillo a su simbolo
 string simboloTragamonedas(int numero) {
     switch (numero) {
         case 1: return "Cereza";
@@ -933,7 +934,7 @@ string simboloTragamonedas(int numero) {
     return "";
 }
 
-// Autor: Alan Gaxiola - Simula el giro de tres rodillos, evalua coincidencias, paga premios y registra la partida
+//AlanSimula el giro de tres rodillos
 //Inicio del juego Maquina Tragamonedas
 double Tragamonedas(double& dinero,  vector<stats>&historial) {
     int opcionT;
@@ -1008,7 +1009,7 @@ double Tragamonedas(double& dinero,  vector<stats>&historial) {
 }
 //Fin del juego Maquina Tragamonedas
 
-// Autor: Alejandro Acuna - Gestiona el flujo de BlackJack, valor dinamico del As, turno del crupier y registro en historial
+//Alejandro - ejecuta la partida de BlackJack
 //Inicio del juego BlackJack
 double BlackJack(double& dinero, vector<stats>&historial) {
     int opcionBJ;
@@ -1221,7 +1222,7 @@ double BlackJack(double& dinero, vector<stats>&historial) {
 }
 //Fin del juego BlackJack
 
-// Autor: Fernando Figueroa - Ejecuta las modalidades de apuesta de la ruleta, calcula pagos y guarda el resultado en el historial
+//Fernando - Ejecuta una partida de ruleta
 //Inicio del juego Ruleta
 double Ruleta(double& dinero, vector<stats>&historial) {
     int opcionR;
@@ -1600,7 +1601,7 @@ double Ruleta(double& dinero, vector<stats>&historial) {
 }
 //Fin del juego Ruleta
 
-// Autor: N/A - Inicializa la semilla aleatoria global y arranca la ejecucion del simulador ICCasino
+// Autor: N/A - Inicializa la semilla aleatoria global y arranca la ejecucion del ICCasino
 int main() {
     srand(time(0));
     menu1();
